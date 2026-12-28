@@ -36,6 +36,11 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 ## Headline Verified Findings in `results/`
 
 ### Track A — Separating Reasoning From Knowledge & Attention KV Cartridges (`EXP-023`+)
+* **BREAKTHROUGH — 5-Domain Modular MoE Skill-Atlas, `74.5 ms` Live NVMe Delta-Swap, & `0.992–1.000` Ghost-Router Cloud-Escalation Sensor (`EXP-028`, `Qwen3-30B-A3B` 128-exp & `Qwen4-35B-A3B` 256-exp, MLX Metal, zero retraining):**
+  - **5-Way Venn Invariant:** Across BOTH 128-expert Qwen 3 and 256-expert Qwen 4, only **`15.2%–16.9%`** of top-25% experts are universal across all 5 domains (`math`, `code`, `tool_use`, `world_facts`, `prose`), with an identical **`58.4%`** 5-domain union on both models and sharpest split in middle reasoning layers (`12.1%–12.5%` universal).
+  - **Single-Task Specialist Packs Crush Unified Cores (`5×5` Diagonal Brain Atlas `5/5` Sweep):** On `Qwen3-30B` `@48/128 (7.1 GB, -59%)`, `Spec-code` hit **`90.0%`** (`Core25 = 100%`) vs `Unified 67.5%` (`+22.5 pp`), `Spec-facts` **`89.2%`** vs `59.2%` (`+30.0 pp`), `Spec-prose` **`72.2` vs `147.0` PPL**; `@32/128 (5.0 GB)`, `Spec-code` hit **`65.0%`** vs `Unified 5.0%` and **`0.0%` on all 4 other packs**! On `Qwen4-35B` `@64/256 (11.7 GB RAM, -69%)`, Specialist Packs shattered `EXP-027`'s multi-task cliff: `Spec-math` **`87.5%`** GSM8K vs `Unified 45.0%` (`+42.5 pp`), **`Spec-facts 78.3%`** (`+29.1 pp` vs Unified & **`+15.0 pp` HIGHER than untouched 38 GB Qwen 4 `63.3%`**!), `Spec-prose` **`41.8` vs `112.7` PPL** (`34.2` vs untouched `33.7` at `96/256 = 16.1 GB`). *(Honest floor: hardest `MATH-500`/`Hard15` Python still need `~37.5%` experts or dual-pack union.)*
+  - **Zero-Shot Dual-Pack Union + `74.5 ms` Real NVMe Delta-Swap:** `Math-32 ∪ Code-32` (`49.1/128 = 7.21 GB`) hit **`92.5%` GSM8K / `52.5%` MATH-500 (`+35 pp` synergy!) / `85.0%` Code-40** (`420.7 tok/s`). Pinning the `3.09 GB` shared spine in Metal RAM and streaming `1.55–1.98 GB` delta packs from SSD hot-swapped across all 5 domains in **`74.5 ms` average** (`5/5` argmax parity).
+  - **Zero-Training `13.37 MB` Ghost Router Cloud-Escalation Sensor:** Retaining the full unpruned `13.37 MB` router on a strictly local carved forward pass detected out-of-domain prompts via prefill-only Out-of-Core probability mass (`OOC-Mass`) at **`AUROC = 1.0000` (`5/5` packs `@32/128`)** and **`0.9919` (`@48/128`)** — enabling automatic local-to-cloud escalation and incremental `~1.7 GB` Delta Pack downloads (`EXP-029` queued for strict same-format shift verification).
 * **BREAKTHROUGH / MIXED — First Dissection of Qwen 4 (`Qwen4-35B-A3B`, `62.05 GB`): `50%` REAP Carving Beats Untouched Qwen 4 at Half RAM (`20.99 GB`) + `100%/100%` Hybrid DeltaNet/QSA INT4 Cartridges + Exact `23 GB` PLE Decomposition (`EXP-027`, MLX Metal, zero retraining):**
   - **Anatomy (`62.05 GB`):** `93.8%` of weights live in two banks — **`23.06 GB` (`37.2%`)** in the single Layer-1 `20.5B` PLE n-gram table and **`35.12 GB` (`56.6%`)** in `256` routed MoE experts, leaving only **`2.92 GB` (`4.7%`)** for the entire text DeltaNet + QSA + Hyper-Connection + Shared Expert spine.
   - **50% REAP Carving (`128/256` experts, `-18.05 GB` disk, `20.99 GB` active RAM w/ `mmap` PLE vs `38.10 GB` untouched, `0.000000` reload logit diff, `2.0s` load):** **`ple_on_reap_reasoning_128` BEAT untouched `62 GB` Qwen 4 on `GSM8K` (`92.5%` vs `90.0%`) and `MATH-500` (`67.5%` vs `60.0%`, `+10 pp` over untouched `Qwen3-30B-A3B` `57.5%`)** while keeping `92%` Exec Python, `100%` Tool JSON, and `100%` Copy/MQAR (Facts `63.3% → 42.5%`), vs `ple_on_reap_trivia_128` at the exact same size (`Facts 60.0%`, `MATH-500 5.0%`, `Code 0%`, `Tool 0%` = `92–100 pp` double dissociation!).
@@ -72,7 +77,7 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 | [results/](results/) | Verified lightweight JSON result cards from all completed experiments. |
 | [research/](research/) | Literature dossiers & engineering playbooks (`01`–`09`). |
 | [evals/](evals/) | Tier-0 geometry diagnostics (`diagnostics.py`), Synthetic Truth Bench (`synthetic_probes.py`), and 6-task EleutherAI runner (`downstream_bench.py`). |
-| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-027`). |
+| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-028`). |
 
 ---
 
@@ -83,7 +88,7 @@ git clone https://github.com/alexrudloff/llm-research.git
 cd llm-research
 pip install -e ".[torch,dev]"  # or add `mlx` on Apple Silicon
 
-# 1. Verify all 60 unit tests & result cards
+# 1. Verify all 63 unit tests & result cards
 pytest -q
 python experiments/validate_and_aggregate.py --check
 

@@ -353,6 +353,32 @@
       "exact_command": "omlx-cluster-python jepa_lm/exp027_qwen4_ple_reap_cartridges.py --mode run_full --batch-size 8",
       "pass_gate": "Clear reasoning-vs-facts separation under PLE removal and REAP pruning, >=3x-5x footprint reduction with strong reasoning retention, and >=80% world-fact rescue / strong unseen 2-hop private math via Hybrid DeltaNet+QSA INT4 Cartridges.",
       "falsification_criteria": "Removing the 20.5B PLE table destroys math/coding/tool-use identically to world facts, or Hybrid DeltaNet+QSA Cartridges fail to transfer across PLE/expert stripping."
+    },
+    {
+      "id": "EXP-028",
+      "title": "5-Domain MoE Skill-Atlas, Single-Task Specialist Expert Packs (50%->12.5%), Zero-Shot Pack Union, & Live NVMe Delta-Swap (128-Expert Qwen3-30B vs 256-Expert Qwen4-35B)",
+      "modality": "text",
+      "status": "completed",
+      "priority": "P0",
+      "hardware_tier": "apple_silicon_64gb_or_single_gpu_48gb",
+      "estimated_runtime": "35-60 min (MLX Metal)",
+      "hypothesis": "Single-task specialist MoE expert packs (Math-Only, Code-Only, Tool-Only, World-Facts-Only, Prose-Only) retain near-untouched home-domain performance down to 25% (32/128 = 5.0 GB on Qwen3-30B; 64/256 = 11.7 GB RAM on Qwen4-35B) — beating Unified Multi-Task cores at matched GB — compose cleanly via set Union, hot-swap from NVMe SSD in <1s while pinning the Universal Spine in RAM, and tighten with finer MoE granularity (256 vs 128 experts).",
+      "exact_command": "omlx-cluster-python jepa_lm/exp028_modular_moe_skill_atlas.py --mode run_all --model-30b-path <qwen3_30b_dir> --model-qwen4-path <qwen4_35b_dir>",
+      "pass_gate": "Single-task specialist packs outperform matched-size Unified cores cleanly at 25% experts, Union composition preserves dual-domain capability, and live NVMe delta-swapping achieves <1s swap with <5e-4 logit diff.",
+      "falsification_criteria": "Single-task packs overlap >80% and collapse identically to Unified multi-task pruning at 25% experts, proving the hard floor is ~50% regardless of task specialization."
+    },
+    {
+      "id": "EXP-029",
+      "title": "Usage-Trace Personalized Self-Pruning MoE + Same-Format Ghost-Router Cloud-to-Local Escalation Proxy (oMLX / vLLM)",
+      "modality": "text",
+      "status": "open",
+      "priority": "P0",
+      "hardware_tier": "apple_silicon_32gb_or_single_gpu_24gb",
+      "estimated_runtime": "30-45 min",
+      "hypothesis": "Recording a lightweight (~48 KB, zero-prompt-text) REAP heatmap from real usage traces carves a personalized local MoE tailored to a user's exact stack, and the ~13-20 MB Ghost Router OOC-Mass sensor separates subtle SAME-FORMAT out-of-domain shifts (e.g., Python vs Rust/TypeScript, US History vs Organic Chemistry, English vs Spanish — identical chat template!) with >=0.90 AUROC to trigger automatic cloud escalation and incremental ~1.7 GB Delta Pack downloads.",
+      "exact_command": "TBD (same-format Ghost-Router AUROC benchmark + live oMLX/vLLM 48 KB REAP heatmap collector)",
+      "pass_gate": ">=0.90 prefill-only OOC-Mass AUROC on strict identical-format domain shifts and <=2% quality drop when routing high-OOC prompts to cloud while serving >=80% of traffic locally.",
+      "falsification_criteria": "Ghost-Router OOC-Mass collapses toward chance (~0.55-0.65 AUROC) once prompt/system-template differences are controlled, proving OOC-Mass mostly detects surface formatting rather than missing subject expertise."
     }
   ]
 }
