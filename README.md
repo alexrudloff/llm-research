@@ -36,6 +36,12 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 ## Headline Verified Findings in `results/`
 
 ### Track A — Separating Reasoning From Knowledge, Elastic Modular MoE & Attention KV Cartridges (`EXP-023`+)
+* **BREAKTHROUGH — Frozen-Spine Upgradeable Expert Modules: `92.1%–98.4%` of Full-Spine LoRA Lean-4 Gain With `0.0%` Simultaneous Python Forgetting (vs `-90.0 pp` Standard LoRA Wipeout!) (`EXP-031` + `EXP-031B`, `Qwen3-30B-A3B`, Real `WaltonFuture/Riemann-8K-SFT` & `MATH-500`, MLX Metal):**
+  - **Catastrophic Forgetting Solved (`Riemann-8K` Lean 4, `240` train / `60` held-out test on `6.98 GB` Coding Core):** Standard Full-Spine LoRA (`169.1M` params, Attn + all 48 experts) dropped Lean PPL `4.71 → 1.73` (`0.5456` NLL), **but completely wiped out executable Python `Code-40` (`90.0% → 0.0%`, `-90.0 pp`!)**.
+  - **Mode A (100% Frozen Spine/Attn/Gate/Top-16, `0.0` verified mutation; ONLY `32` delta experts trained):** Captured **`98.4%`** of Full-Spine LoRA's Lean NLL drop (**`0.5615` NLL / `1.753` PPL**, ROUGE-L `50.2%` vs `50.8%`) at both pre-fuse (`+0.62 GB` overlay) and `8-bit` fuse while keeping **`90.0%` Python `Code-40` (`0.0%` forgetting even in-place!)**.
+  - **Mode B Anchored (ALL `48` existing experts FROZEN + snap on `+8` Lean expansion experts & router rows + 16-prompt off-domain anchor = `52.7M` params, `3.2×` fewer!):** Captured **`92.1%`** of Full-Spine LoRA's Lean NLL drop (**`0.6248` NLL / `1.868` PPL** fused `8-bit` [`+1.93 GB`]; `0.6271` NLL / `59.8%` Tactic F1 pre-fuse [`+1.23 GB`]), slashed off-domain routing **`12×`** vs unanchored Mode B (`10.34% → 0.89%`, **`5.77×` selectivity**), and delivered **ZERO simultaneous forgetting (`90.0%–92.5%` Python `Code-40`, `97.5%` GSM8K pre-fuse!)**.
+  - **Major Quantized-MoE Trap Caught (`EXP-031B`):** Naive `4-bit` PTQ re-quantization fuse rounds small-magnitude fine-tuning deltas back onto the coarse 4-bit grid (`0.5615 → 1.0638` NLL), losing `50%` of Mode A's gain — completely eliminated (`0.0000` loss) by shipping **`8-bit` fused expansion experts** or **compact unfused `LoRASwitchLinear` overlays**.
+  - **Competition Math (`Hendrycks MATH` → `MATH-500`):** Mode A on `spec48_math` beat both untouched base & Full-Spine LoRA (`MATH-500 47.5% → 52.5%`, `GSM8K 90.0%` vs Full-LoRA `77.5%`).
 * **BREAKTHROUGH — Protected-Outlier Hadamard Synergy Law (`EXP-030`, 18 Iso-GB Arms, `Qwen3-30B-A3B` `61.1 GB` BF16 → `4.94–6.98 GB` = `8.75×–12.36×` Compression, MLX Metal):**
   - **Anatomical Root Cause:** Per-layer REAP profiling uncovered extreme massive-activation outlier experts (`L02` top-1 = `97.0%` of layer REAP norm, `L01 = 62.1%`, `L03 = 71.6%`, `L47 = 22.9%`). Naive uniform `2-bit + Hadamard` (`H_2048` + `H_768`) collapsed catastrophically (`Code-40 85% → 5.0%` @128 exp; `70% → 7.5%` @48 exp) by smearing `100×` spikes across all 2-bit groups.
   - **3-for-3 Iso-GB Sweep When Top `12–16` REAP Experts Are Locked in `4-bit`:** Shielding the hot/outlier experts flipped Hadamard from `-80 pp` destructive to **`+7.5` to `+12.5 pp` constructive** across every tier:
@@ -88,7 +94,7 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 | [results/](results/) | Verified lightweight JSON result cards from all completed experiments. |
 | [research/](research/) | Literature dossiers & engineering playbooks (`01`–`10`). |
 | [evals/](evals/) | Tier-0 geometry diagnostics (`diagnostics.py`), Synthetic Truth Bench (`synthetic_probes.py`), and 6-task EleutherAI runner (`downstream_bench.py`). |
-| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-030`). |
+| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-031`). |
 
 ---
 
@@ -99,7 +105,7 @@ git clone https://github.com/alexrudloff/llm-research.git
 cd llm-research
 pip install -e ".[torch,dev]"  # or add `mlx` on Apple Silicon
 
-# 1. Verify all 72 unit tests & result cards
+# 1. Verify all 77 unit tests & result cards
 pytest -q
 python experiments/validate_and_aggregate.py --check
 
