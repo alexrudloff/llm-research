@@ -24,10 +24,11 @@
 - research/07-audio-soundwave-jepa.md — Archived raw waveform/audio dossier
 - research/08-image-gen-and-trimodal-jepa.md — Archived image-gen & tri-modal dossier
 - research/09-uncharted-frontiers-and-playbooks.md — Deployment playbooks & 7 verified engineering traps
+- research/10-elastic-modular-moe-and-mixed-precision.md — 2025-2026 elastic MoE, offloading, mixed-precision, privacy/security & frozen-spine upgradeable expert roadmap
 
 ## Runnable Code & Verification
 - evals/diagnostics.py — Tier-0 collapse, SADL, centroid-blur, Energy Score, rollout & INT4 drift diagnostics
 - evals/synthetic_probes.py — Zero-download Synthetic Truth Bench (Flip-Flop, MQAR, Entity Tracking, ProsQA, Negation Contrast, Exact Copy)
 - evals/downstream_bench.py — 6-task EleutherAI downstream benchmark suite (HellaSwag, ARC-E/C, PIQA, WinoGrande, LAMBADA)
-- jepa_lm/ — Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX stack: Triple-Crown 1.58-bit JEPA, O(1)-layer MoE TQ1_0 streaming, LR-JEPA planner, Contrastive MLP stripping, Plato's Key, Qwen3-30B-A3B MoE Reasoning-Core Stripping, and RoPE-Composable Attention KV Cartridges
+- jepa_lm/ — Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX stack: Triple-Crown 1.58-bit JEPA, O(1)-layer MoE TQ1_0 streaming, LR-JEPA planner, Contrastive MLP stripping, Plato's Key, Qwen3-30B/Qwen4-35B Modular Specialist MoE Packs, Live NVMe Delta-Swap, Ghost-Router Cloud Escalation, Protected-Outlier Mixed-Precision Hadamard Packs, and Hybrid DeltaNet/QSA INT4 Cartridges
 - experiments/validate_and_aggregate.py — Result-card validator & LEADERBOARD.md generator

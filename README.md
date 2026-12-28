@@ -35,7 +35,15 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 
 ## Headline Verified Findings in `results/`
 
-### Track A — Separating Reasoning From Knowledge & Attention KV Cartridges (`EXP-023`+)
+### Track A — Separating Reasoning From Knowledge, Elastic Modular MoE & Attention KV Cartridges (`EXP-023`+)
+* **BREAKTHROUGH — Protected-Outlier Hadamard Synergy Law (`EXP-030`, 18 Iso-GB Arms, `Qwen3-30B-A3B` `61.1 GB` BF16 → `4.94–6.98 GB` = `8.75×–12.36×` Compression, MLX Metal):**
+  - **Anatomical Root Cause:** Per-layer REAP profiling uncovered extreme massive-activation outlier experts (`L02` top-1 = `97.0%` of layer REAP norm, `L01 = 62.1%`, `L03 = 71.6%`, `L47 = 22.9%`). Naive uniform `2-bit + Hadamard` (`H_2048` + `H_768`) collapsed catastrophically (`Code-40 85% → 5.0%` @128 exp; `70% → 7.5%` @48 exp) by smearing `100×` spikes across all 2-bit groups.
+  - **3-for-3 Iso-GB Sweep When Top `12–16` REAP Experts Are Locked in `4-bit`:** Shielding the hot/outlier experts flipped Hadamard from `-80 pp` destructive to **`+7.5` to `+12.5 pp` constructive** across every tier:
+    - **`6.98 GB` (`8.75×` vs BF16):** `16@4b + 48@2b(g32) + Hadamard` hit **`97.5%` (`39/40`) Code-40 (`93.3%` Hard15, `+10 pp` vs plain mix, BEATING untouched `17.18 GB` `95.0%`!)**, **`95.0%` GSM8K**, and **`92.5%` Facts-120**.
+    - **`6.07 GB` (`10.05×` vs BF16):** `16@4b + 32@3b(g64) + Hadamard` hit **`95.0%` GSM8K, `90.0%` Code-40, `86.7%` Facts, `75.2` Prose PPL**.
+    - **`5.62 GB` (`10.86×` vs BF16):** Single-tier `48@3b(g64) + Hadamard` hit **`92.5%` GSM8K, `42.5%` MATH-500 (`+12.5 pp` vs plain `3b`), `92.5%` Code-40 (`+7.5 pp` vs plain `3b`)** at `377 tok/s`.
+    - **`4.94 GB` (`12.36×` vs BF16 — `8 GB` laptop tier!):** `12@4b + 36@2b(g64) + Hadamard` hit **`92.5%` GSM8K, `42.5%` MATH-500 (`+22.5 pp` vs iso-GB `32@4b` `20.0%`!), and `87.5%` Code-40 (`80.0%` Hard15, `+17.5 pp` vs `32@4b` & plain `2b`!)**.
+  - *(Honest `AdapMoE` nuance: frequency-allocated non-uniform layer budgets improved Facts `+2.5` to `+5.8 pp` & Prose PPL at both `6.98` & `4.94 GB`, but hurt rare-expert symbolic reasoning `-10 pp` MATH-500 — keep uniform layer counts for Math/Code packs!)*
 * **BREAKTHROUGH — Strict Same-Format Ghost-Router Cloud-Escalation Sensor (`0.960–0.992` AUROC vs `0.577–0.785` Entropy) + Self-Growing `+1.52 GB` Delta Packs (`EXP-029`, `Qwen3-30B` & `Qwen4-35B`, MLX Metal):**
   - **Zero Prompt-Template Leakage (`6` identical-format domains: `python`, `rust`, `math`, `history`, `chemistry`, `spanish`):** Prefill-only Ghost Router `OOC-Mass` hit **`0.960–0.965` AUROC** on `Qwen3-30B` (`13.4 MB` router, vs `0.577` First-Token Entropy!) and **`0.988–0.992` AUROC** on `Qwen4-35B` (`41.9 MB` router, vs `0.766–0.785` Entropy!), scoring **`1.0000`** on *History ↔ Organic Chemistry*, *History → Spanish*, and *Python → Math* on BOTH architectures.
   - **Near-Oracle Live Cloud-to-Local Escalation + Week-2 Self-Growing Delta Pack:** On a `7.07 GB` Week-1 `Python+Math` developer core carved from a `48 KB` REAP heatmap, Ghost Router hit **`1.0000` OOD AUROC** and **`0.9248` live mistake-detection AUROC** (tracking within `0–3.3 pp` of Oracle, `+9.2 pp` over Entropy, `+17.5 pp` over Random, zero false-positive escalations!). Splicing a Week-2 **`+1.52 GB` Rust Delta Pack** (`+12` experts/layer) jumped **Rust `15% → 85%` (`+70 pp`)**, lifted **Python `80% → 95%`** & **Math `90% → 100%`** (matching untouched `17.2 GB` Cloud!), and halved Rust `OOC-Mass` (`47.3% → 22.3%`). *(Honest edge case caught: identical English algorithm prompts differing only in target language `python_pack_vs_rust_code` need a **Prefill + First-16-Token Decode `OOC-Mass` Watchdog**.)*
@@ -78,9 +86,9 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 | [experiments/queue.json](experiments/queue.json) | Structured experiment queue (completed, active, deferred & open work units). |
 | [experiments/validate_and_aggregate.py](experiments/validate_and_aggregate.py) | CI validator enforcing metric hygiene + compute accounting and regenerating `LEADERBOARD.md`. |
 | [results/](results/) | Verified lightweight JSON result cards from all completed experiments. |
-| [research/](research/) | Literature dossiers & engineering playbooks (`01`–`09`). |
+| [research/](research/) | Literature dossiers & engineering playbooks (`01`–`10`). |
 | [evals/](evals/) | Tier-0 geometry diagnostics (`diagnostics.py`), Synthetic Truth Bench (`synthetic_probes.py`), and 6-task EleutherAI runner (`downstream_bench.py`). |
-| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-029`). |
+| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-030`). |
 
 ---
 
@@ -91,7 +99,7 @@ git clone https://github.com/alexrudloff/llm-research.git
 cd llm-research
 pip install -e ".[torch,dev]"  # or add `mlx` on Apple Silicon
 
-# 1. Verify all 66 unit tests & result cards
+# 1. Verify all 72 unit tests & result cards
 pytest -q
 python experiments/validate_and_aggregate.py --check
 

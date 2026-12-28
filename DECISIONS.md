@@ -229,3 +229,20 @@ Eliminated ALL prompt-template giveaways by running 6 subtle domains (`python`, 
 * **Theoretical Alignment Logged (`jsmy-CTH/predictive-representations`, 158 pages / 43 Lean 4 files):** Formally confirms pure unanchored JEPA alone cannot separate predictability from task relevance/decision value — directly validating why our **Cross-Depth Anchored JEPA** (`L_last` anchored to exact token likelihood) + **Modality-RAE** designs beat the pure-JEPA impossibility trap empirically.
 * **Agent Playbook Published (`research/09-uncharted-frontiers-and-playbooks.md`):** Codified 7 uncharted Text-JEPA frontiers, `llama.cpp`/`bitnet.cpp`/`mlx-lm` deployment compatibility, Base-vs-Instruct retrofitting playbooks, zero-ASR `WavJEPA` audio docking notes, and 6 verified engineering traps (including the double-AbsMean-rescaling trap when unpacking `1.58-bit` weights!).
 
+---
+
+## Session 5 — 2026-12-28: Protected-Outlier Hadamard Synergy Law (`EXP-030`), 2025–2026 Literature/Security Synthesis & `DeepSeek` v1 Release Roadmap
+
+* **Protected-Outlier Hadamard Synergy Law for Ultra-Low-Bit Specialist Packs (`EXP-030` — SUPPORTED, 18 Iso-GB Arms on `Qwen3-30B-A3B`):**
+  * Per-layer REAP profiling uncovered extreme massive-activation outlier experts (`L02` top-1 = `97.0%` of layer REAP norm, `L01 = 62.1%`, `L03 = 71.6%`, `L47 = 22.9%`). Naive uniform `2-bit + Hadamard` (`H_2048` + `H_768`) collapsed catastrophically (`Code-40 85% → 5.0%` @128 exp; `70% → 7.5%` @48 exp) by smearing `100×` spikes across all 2-bit groups.
+  * Locking only the **top `12–16` REAP experts in `4-bit`** flipped Hadamard from `-80 pp` destructive to **`+7.5` to `+12.5 pp` constructive** on all 3 iso-GB tiers:
+    * `6.98 GB` (`8.75×` vs BF16): `16@4b + 48@2b(g32) + Hadamard` hit **`97.5%` Code-40 (`93.3%` Hard15 — beating untouched `17.18 GB` `95.0%`!)**, `95.0%` GSM8K, `92.5%` Facts-120 (`+10 pp` Code-40 over plain mix).
+    * `6.07 GB` (`10.05×` vs BF16): `16@4b + 32@3b(g64) + Hadamard` hit `95.0%` GSM8K, `90.0%` Code-40, `86.7%` Facts, `75.2` Prose PPL.
+    * `5.62 GB` (`10.86×` vs BF16): single-tier `48@3b(g64) + Hadamard` hit `92.5%` GSM8K, `42.5%` MATH-500 (`+12.5 pp` over plain `3b`), `92.5%` Code-40 (`+7.5 pp` over plain `3b`) at `377 tok/s`.
+    * `4.94 GB` (`12.36×` vs BF16 — 8 GB laptop tier!): `12@4b + 36@2b(g64) + Hadamard` hit **`92.5%` GSM8K, `42.5%` MATH-500 (`+22.5 pp` over iso-GB `32@4b` `20.0%`!), and `87.5%` Code-40 (`80.0%` Hard15, `+17.5 pp` over `32@4b` & plain `2b`!)**.
+  * *Honest `AdapMoE` split:* Frequency-allocated non-uniform layer budgets helped Facts (`+2.5` to `+5.8 pp`) and Prose PPL (`71.9`, `120.0`), but hurt long-tail symbolic reasoning (`-10 pp` MATH-500 @ `6.98 GB`, `-20 pp` Hard15 @ `4.94 GB`) — keep uniform per-layer counts for Math/Code packs.
+* **Literature Synthesis, Security Guardrail & Flagship v1 Release Direction (`research/10-elastic-modular-moe-and-mixed-precision.md`):**
+  * Mapped `REAP`, `HOPE`, `HOBBIT`, `MxMoE`, `GEMQ`, `AdapMoE`, `MoE-Infinity`, `antirez/ds4`, `Unsloth UD`, `Riemann-8K`, and MoE prompt-inversion security papers (Nuriyev & Kulp, Yona et al. — enforcing local-only `48 KB` aggregate heatmaps and coarse delta bundles so raw per-token expert IDs never leak prompt text over the network!).
+  * **Next Pivot (`EXP-031` → `EXP-032`):** Validate **Frozen-Spine Upgradeable Expert Modules** (`EXP-031`, training only `~1–1.5 GB` specialist delta experts via verified coding + `Riemann-8K`-style `<think>` + Lean-kernel math traces) on `Qwen3-30B`, then scale to our flagship MIT-licensed **`DeepSeek-V4 / V4.1 Flash`** v1 release (`EXP-032`: carved `3×–4×` smaller + upgraded Coding & Math packs that beat the untouched full model!).
+
+
