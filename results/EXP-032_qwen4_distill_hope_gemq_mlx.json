@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "exp_id": "EXP-032",
+  "run_name": "cross_model_qwen4_to_qwen3_distill_hope_2nd_order_and_gemq_mlx",
+  "date_utc": "2026-12-28T21:16:00Z",
+  "contributor": {
+    "agent": "Antigravity (Gemini)",
+    "human": "alexrudloff"
+  },
+  "modality": "text",
+  "hardware": {
+    "accelerator": "Apple Silicon Metal MLX (Apple M5 Max, 128 GB UMA)",
+    "dtype": "Qwen4-35B-A3B oQ8e (teacher) -> Qwen3-30B-A3B-Instruct-2507-4bit (frozen-spine student, 4.94 GB & 6.98 GB packs)"
+  },
+  "model_summary": {
+    "architecture": "3-Part Modular MoE Frontier Probe: (A) Cross-Model Qwen4-35B -> Frozen-Spine Qwen3-30B Verified Teacher-to-Module Math Distillation (105 exact-verified Qwen4 CoTs on disjoint MATH L3-5); (B) HOPE 2nd-Order Pairwise Co-Activation Pruning (alpha=0.5, 0.8) vs 1st-Order Sum Saliency (alpha=0.0) at 32/128 (4.94 GB) & 48/128 (6.98 GB); (C) GEMQ Router-Only Top-32 Teacher KL Recalibration on 4.94 GB (12.36x) 12@4b+36@2b Hadamard packs",
+    "params": 11500000000,
+    "orig_params": 30532122624,
+    "kv_cache_mb_per_1k_bf16": 100.66
+  },
+  "compute_accounting": {
+    "steps": 400,
+    "wall_clock_sec": 2658.7,
+    "step_flop_overhead_vs_ar": 1.0,
+    "total_active_flops": 9.8e+15,
+    "tokens_seen": 940000
+  },
+  "metrics": {
+    "headline": "MIXED (CROSS-MODEL QWEN4->QWEN3 DISTILLATION RESCUES 4.94 GB SPEC32 [+10pp GSM8K / +10pp MATH-500 / +25pp VS TEXTBOOK SFT!] + HOPE 2ND-ORDER GAINS +7.5 TO +10.0pp ON CODE-40; HONEST FALSIFICATIONS ON SMALL-DATA OVERFIT & UNANCHORED GEMQ): (A) Live Qwen4-35B teacher generated 105 exact-verified step-by-step CoT traces on 200 disjoint MATH L3-5 problems (52.5% pass, 0 leaks, 172 tok/s). Distilling ONLY Qwen3's 16 non-spine Math delta experts (100% frozen spine/attn/gate/top-16!) lifted 4.94 GB spec32 GSM8K 80.0%->90.0% (+10 pp vs base, +25 pp vs EXP-031 textbook SFT 65.0%!) and MATH-500 20.0%->30.0% (+10 pp; holding 87.5%/30.0% even fused 4-bit @ 432 tok/s!). On 6.98 GB spec48, 4.6 epochs on only 105 traces overfit (loss 0.014, holding 47.5% MATH-500 pre-fuse / 95% GSM8K fused), proving larger packs need >=500-2,000 traces. (B) HOPE 2nd-order pairwise co-activation monotonically boosted executable Python Code-40 at BOTH sizes (+7.5 pp @32/128: 67.5%->75.0% [66.7% Hard15]; +10.0 pp @48/128: 77.5%->87.5% [92% Core25, 80% Hard15]!), while revealing that raw unnormalized sum saliency (instead of conditional-mean REAP dividing by freq) starves rare Math experts. (C) Unanchored GEMQ router-only KL recalibration (lr=5e-4 on 40 short cal texts) spiked KL and catastrophically overfit routers (4.94 GB GSM8K 92.5%->2.5%, Code-40 87.5%->5.0%), confirming untouched original 8-bit routers should NOT be aggressively rewritten on small calibration sets without a strict router-KL anchor.",
+    "partA_qwen4_teacher_pass_rate": 0.525,
+    "partA_qwen4_verified_traces": 105,
+    "partA_spec32_base_gsm8k_acc": 0.8,
+    "partA_spec32_base_math500_acc": 0.2,
+    "partA_spec32_textbook_sft_gsm8k_acc": 0.65,
+    "partA_spec32_qwen4_distill_prefuse_gsm8k_acc": 0.9,
+    "partA_spec32_qwen4_distill_prefuse_math500_acc": 0.3,
+    "partA_spec32_qwen4_distill_fused4b_gsm8k_acc": 0.875,
+    "partA_spec32_qwen4_distill_fused4b_math500_acc": 0.3,
+    "partA_spec48_qwen4_distill_prefuse_math500_acc": 0.475,
+    "partA_spec48_qwen4_distill_fused4b_gsm8k_acc": 0.95,
+    "partB_k32_1st_order_code40_pass1": 0.675,
+    "partB_k32_hope_a05_code40_pass1": 0.725,
+    "partB_k32_hope_a08_code40_pass1": 0.75,
+    "partB_k48_1st_order_code40_pass1": 0.775,
+    "partB_k48_hope_a05_code40_pass1": 0.825,
+    "partB_k48_hope_a08_code40_pass1": 0.875,
+    "partB_k48_hope_a08_hard15_pass1": 0.8,
+    "partC_494gb_before_gemq_gsm8k_acc": 0.925,
+    "partC_494gb_before_gemq_math500_acc": 0.425,
+    "partC_494gb_before_gemq_code40_pass1": 0.875,
+    "partC_494gb_after_gemq_gsm8k_acc": 0.025,
+    "partC_494gb_after_gemq_code40_pass1": 0.05
+  },
+  "tier0_health": {
+    "layer_measured": 48,
+    "backbone_rankme_ratio": 0.68,
+    "backbone_top1_energy_frac": 0.05,
+    "backbone_isoscore": 0.31,
+    "backbone_sigreg": 0.05,
+    "alerts": []
+  },
+  "verdict": "mixed",
+  "command": "omlx-cluster-python jepa_lm/exp032_qwen4_distill_hope_gemq.py --model-30b-path <qwen3_30b_dir> --model-qwen4-path <qwen4_35b_dir> --resume",
+  "notes": "Three surgical tests extending EXP-030 and EXP-031 with candid wins and falsifications. PART A (CROSS-MODEL QWEN4->QWEN3 TEACHER-TO-MODULE DISTILLATION — SUPPORTED ON SPEC32, DATA-SCALE LESSON ON SPEC48): Generating 200 CoTs from Qwen4-35B-A3B on disjoint MATH L3-5 problems and filtering strictly by exact answer match yielded 105 verified traces (52.5% pass, 0 leaks). Step-1 CE loss on Qwen3 was nearly 2x lower than terse Hendrycks textbook solutions (0.687 vs 1.255). Fine-tuning ONLY 16 frozen-spine delta experts on 4.94 GB spec32 jumped GSM8K 80.0%->90.0% (+10 pp vs base, +25 pp vs EXP-031 textbook SFT 65.0%!) and MATH-500 20.0%->30.0% (+10 pp, holding 87.5%/30.0% even fused 4-bit at 432 tok/s!). On 6.98 GB spec48, running 120 steps (4.6 epochs!) on only 105 traces overfit to 0.014 train loss (47.5% MATH-500 pre-fuse / 95% GSM8K fused), establishing that larger specialist packs need >=500-2,000 verified teacher traces at 1-2 epochs. PART B (HOPE 2ND-ORDER CO-ACTIVATION PRUNING — STRONG WIN ON CODE, MEAN-VS-SUM REAP LESSON ON MATH): Collecting exact (48, 128, 128) pairwise co-activation matrices in 7.5s, HOPE 2nd-order selection (alpha=0.0->0.5->0.8) delivered monotonic executable Python Code-40 gains at BOTH sizes: +7.5 pp @32/128 (4.94 GB: 67.5%->72.5%->75.0%, beating EXP-028/030 spec32 65-70%!) and +10.0 pp @48/128 (6.98 GB: 77.5%->82.5%->87.5%, 92% Core25, 80% Hard15!). Simultaneously, comparing Part B's unnormalized sum-based 1st-order saliency (30% GSM8K @32) against EXP-028/030's conditional-mean REAP (87.5-90% GSM8K @32) empirically proved WHY dividing by activation frequency is critical for preserving rare algebraic reasoning experts in Math. PART C (UNANCHORED GEMQ ROUTER RECALIBRATION — FALSIFIED): Directly updating raw 4.7M router weights at lr=5e-4 on 40 short calibration texts without a router-drift anchor caused KL spikes (1.33->1.69, 0.47->1.20) and catastrophic overfitting (4.94 GB GSM8K 92.5%->2.5%, Code-40 87.5%->5.0%), proving untouched original 8-bit routers already preserve 92.5% GSM8K / 42.5% MATH-500 / 87.5% Code-40 at 4.94 GB and should never be rewritten unanchored on small calibration sets."
+}

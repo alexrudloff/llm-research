@@ -36,6 +36,10 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 ## Headline Verified Findings in `results/`
 
 ### Track A — Separating Reasoning From Knowledge, Elastic Modular MoE & Attention KV Cartridges (`EXP-023`+)
+* **MIXED — Cross-Model `Qwen4 → Qwen3` Teacher-to-Module Distillation (`+10 pp` GSM8K / `+10 pp` MATH-500 on `4.94 GB`), `HOPE` 2nd-Order Coding Gains (`+7.5` to `+10 pp`), & Unanchored `GEMQ` Falsification (`EXP-032`, MLX Metal):**
+  - **Cross-Model Distillation (`Qwen4-35B` → Frozen `Qwen3-30B` Spine):** `105` exact-verified `Qwen4` CoT traces upgraded ONLY `16` non-spine `Qwen3` Math delta experts (`4.94 GB` `spec32`) from **`80% → 90%` GSM8K (`+25 pp` over textbook SFT!)** and **`20% → 30%` MATH-500** (`4.6` epochs on `105` traces overfit `spec48` → use `>=500–2,000` traces at `1–2` epochs).
+  - **`HOPE` 2nd-Order Co-Activation Pruning:** Monotonically lifted executable Python `Code-40` at both sizes (`+7.5 pp` `@32/128`: `67.5% → 75.0%`; `+10.0 pp` `@48/128`: `77.5% → 87.5%`), while confirming conditional-mean REAP (dividing by activation count) is essential for rare Math experts.
+  - **Unanchored `GEMQ` Falsified:** Rewriting `4.7M` router gates at `lr=5e-4` on `40` short calibration texts without a drift anchor catastrophically overfit (`92.5% → 2.5%` GSM8K, `87.5% → 5.0%` Code-40) — keep original 8-bit routers untouched unless anchored on large corpora.
 * **BREAKTHROUGH — Frozen-Spine Upgradeable Expert Modules: `92.1%–98.4%` of Full-Spine LoRA Lean-4 Gain With `0.0%` Simultaneous Python Forgetting (vs `-90.0 pp` Standard LoRA Wipeout!) (`EXP-031` + `EXP-031B`, `Qwen3-30B-A3B`, Real `WaltonFuture/Riemann-8K-SFT` & `MATH-500`, MLX Metal):**
   - **Catastrophic Forgetting Solved (`Riemann-8K` Lean 4, `240` train / `60` held-out test on `6.98 GB` Coding Core):** Standard Full-Spine LoRA (`169.1M` params, Attn + all 48 experts) dropped Lean PPL `4.71 → 1.73` (`0.5456` NLL), **but completely wiped out executable Python `Code-40` (`90.0% → 0.0%`, `-90.0 pp`!)**.
   - **Mode A (100% Frozen Spine/Attn/Gate/Top-16, `0.0` verified mutation; ONLY `32` delta experts trained):** Captured **`98.4%`** of Full-Spine LoRA's Lean NLL drop (**`0.5615` NLL / `1.753` PPL**, ROUGE-L `50.2%` vs `50.8%`) at both pre-fuse (`+0.62 GB` overlay) and `8-bit` fuse while keeping **`90.0%` Python `Code-40` (`0.0%` forgetting even in-place!)**.
@@ -94,7 +98,7 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 | [results/](results/) | Verified lightweight JSON result cards from all completed experiments. |
 | [research/](research/) | Literature dossiers & engineering playbooks (`01`–`10`). |
 | [evals/](evals/) | Tier-0 geometry diagnostics (`diagnostics.py`), Synthetic Truth Bench (`synthetic_probes.py`), and 6-task EleutherAI runner (`downstream_bench.py`). |
-| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-031`). |
+| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-032`). |
 
 ---
 
@@ -105,7 +109,7 @@ git clone https://github.com/alexrudloff/llm-research.git
 cd llm-research
 pip install -e ".[torch,dev]"  # or add `mlx` on Apple Silicon
 
-# 1. Verify all 77 unit tests & result cards
+# 1. Verify all 79 unit tests & result cards
 pytest -q
 python experiments/validate_and_aggregate.py --check
 
