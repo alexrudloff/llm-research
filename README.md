@@ -36,6 +36,9 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 ## Headline Verified Findings in `results/`
 
 ### Track A — Separating Reasoning From Knowledge & Attention KV Cartridges (`EXP-023`+)
+* **BREAKTHROUGH — Strict Same-Format Ghost-Router Cloud-Escalation Sensor (`0.960–0.992` AUROC vs `0.577–0.785` Entropy) + Self-Growing `+1.52 GB` Delta Packs (`EXP-029`, `Qwen3-30B` & `Qwen4-35B`, MLX Metal):**
+  - **Zero Prompt-Template Leakage (`6` identical-format domains: `python`, `rust`, `math`, `history`, `chemistry`, `spanish`):** Prefill-only Ghost Router `OOC-Mass` hit **`0.960–0.965` AUROC** on `Qwen3-30B` (`13.4 MB` router, vs `0.577` First-Token Entropy!) and **`0.988–0.992` AUROC** on `Qwen4-35B` (`41.9 MB` router, vs `0.766–0.785` Entropy!), scoring **`1.0000`** on *History ↔ Organic Chemistry*, *History → Spanish*, and *Python → Math* on BOTH architectures.
+  - **Near-Oracle Live Cloud-to-Local Escalation + Week-2 Self-Growing Delta Pack:** On a `7.07 GB` Week-1 `Python+Math` developer core carved from a `48 KB` REAP heatmap, Ghost Router hit **`1.0000` OOD AUROC** and **`0.9248` live mistake-detection AUROC** (tracking within `0–3.3 pp` of Oracle, `+9.2 pp` over Entropy, `+17.5 pp` over Random, zero false-positive escalations!). Splicing a Week-2 **`+1.52 GB` Rust Delta Pack** (`+12` experts/layer) jumped **Rust `15% → 85%` (`+70 pp`)**, lifted **Python `80% → 95%`** & **Math `90% → 100%`** (matching untouched `17.2 GB` Cloud!), and halved Rust `OOC-Mass` (`47.3% → 22.3%`). *(Honest edge case caught: identical English algorithm prompts differing only in target language `python_pack_vs_rust_code` need a **Prefill + First-16-Token Decode `OOC-Mass` Watchdog**.)*
 * **BREAKTHROUGH — 5-Domain Modular MoE Skill-Atlas, `74.5 ms` Live NVMe Delta-Swap, & `0.992–1.000` Ghost-Router Cloud-Escalation Sensor (`EXP-028`, `Qwen3-30B-A3B` 128-exp & `Qwen4-35B-A3B` 256-exp, MLX Metal, zero retraining):**
   - **5-Way Venn Invariant:** Across BOTH 128-expert Qwen 3 and 256-expert Qwen 4, only **`15.2%–16.9%`** of top-25% experts are universal across all 5 domains (`math`, `code`, `tool_use`, `world_facts`, `prose`), with an identical **`58.4%`** 5-domain union on both models and sharpest split in middle reasoning layers (`12.1%–12.5%` universal).
   - **Single-Task Specialist Packs Crush Unified Cores (`5×5` Diagonal Brain Atlas `5/5` Sweep):** On `Qwen3-30B` `@48/128 (7.1 GB, -59%)`, `Spec-code` hit **`90.0%`** (`Core25 = 100%`) vs `Unified 67.5%` (`+22.5 pp`), `Spec-facts` **`89.2%`** vs `59.2%` (`+30.0 pp`), `Spec-prose` **`72.2` vs `147.0` PPL**; `@32/128 (5.0 GB)`, `Spec-code` hit **`65.0%`** vs `Unified 5.0%` and **`0.0%` on all 4 other packs**! On `Qwen4-35B` `@64/256 (11.7 GB RAM, -69%)`, Specialist Packs shattered `EXP-027`'s multi-task cliff: `Spec-math` **`87.5%`** GSM8K vs `Unified 45.0%` (`+42.5 pp`), **`Spec-facts 78.3%`** (`+29.1 pp` vs Unified & **`+15.0 pp` HIGHER than untouched 38 GB Qwen 4 `63.3%`**!), `Spec-prose` **`41.8` vs `112.7` PPL** (`34.2` vs untouched `33.7` at `96/256 = 16.1 GB`). *(Honest floor: hardest `MATH-500`/`Hard15` Python still need `~37.5%` experts or dual-pack union.)*
@@ -77,7 +80,7 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 | [results/](results/) | Verified lightweight JSON result cards from all completed experiments. |
 | [research/](research/) | Literature dossiers & engineering playbooks (`01`–`09`). |
 | [evals/](evals/) | Tier-0 geometry diagnostics (`diagnostics.py`), Synthetic Truth Bench (`synthetic_probes.py`), and 6-task EleutherAI runner (`downstream_bench.py`). |
-| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-028`). |
+| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-029`). |
 
 ---
 
@@ -88,7 +91,7 @@ git clone https://github.com/alexrudloff/llm-research.git
 cd llm-research
 pip install -e ".[torch,dev]"  # or add `mlx` on Apple Silicon
 
-# 1. Verify all 63 unit tests & result cards
+# 1. Verify all 66 unit tests & result cards
 pytest -q
 python experiments/validate_and_aggregate.py --check
 

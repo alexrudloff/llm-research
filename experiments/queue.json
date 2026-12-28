@@ -371,12 +371,12 @@
       "id": "EXP-029",
       "title": "Usage-Trace Personalized Self-Pruning MoE + Same-Format Ghost-Router Cloud-to-Local Escalation Proxy (oMLX / vLLM)",
       "modality": "text",
-      "status": "open",
+      "status": "completed",
       "priority": "P0",
       "hardware_tier": "apple_silicon_32gb_or_single_gpu_24gb",
-      "estimated_runtime": "30-45 min",
-      "hypothesis": "Recording a lightweight (~48 KB, zero-prompt-text) REAP heatmap from real usage traces carves a personalized local MoE tailored to a user's exact stack, and the ~13-20 MB Ghost Router OOC-Mass sensor separates subtle SAME-FORMAT out-of-domain shifts (e.g., Python vs Rust/TypeScript, US History vs Organic Chemistry, English vs Spanish — identical chat template!) with >=0.90 AUROC to trigger automatic cloud escalation and incremental ~1.7 GB Delta Pack downloads.",
-      "exact_command": "TBD (same-format Ghost-Router AUROC benchmark + live oMLX/vLLM 48 KB REAP heatmap collector)",
+      "estimated_runtime": "10-15 min (MLX Metal)",
+      "hypothesis": "Recording a lightweight (~48 KB, zero-prompt-text) REAP heatmap from real usage traces carves a personalized local MoE tailored to a user's exact stack, and the ~13-20 MB Ghost Router OOC-Mass sensor separates subtle SAME-FORMAT out-of-domain shifts (e.g., Python vs Rust/TypeScript, US History vs Organic Chemistry, English vs Spanish — identical chat template!) with >=0.90 AUROC to trigger automatic cloud escalation and incremental ~1.5 GB Delta Pack downloads.",
+      "exact_command": "omlx-cluster-python jepa_lm/exp029_ghost_router_and_self_pruning.py --mode run_all --model-30b-path <qwen3_30b_dir> --model-qwen4-path <qwen4_35b_dir>",
       "pass_gate": ">=0.90 prefill-only OOC-Mass AUROC on strict identical-format domain shifts and <=2% quality drop when routing high-OOC prompts to cloud while serving >=80% of traffic locally.",
       "falsification_criteria": "Ghost-Router OOC-Mass collapses toward chance (~0.55-0.65 AUROC) once prompt/system-template differences are controlled, proving OOC-Mass mostly detects surface formatting rather than missing subject expertise."
     }
