@@ -108,7 +108,18 @@ While individual components (REAP pruning, mixed-precision quantization, offload
   * **`Math-Reasoning` Pack:** Fine-tuned on exact-verified natural-language math derivations + conceptual proof decompositions.
   * **`Formal-Lean4` Pack:** Built via the `Riemann-8K` replay + multi-teacher `<think>` + Lean-4-kernel verification flywheel over public Lean formalization corpora (and unionable zero-shot with `Math-Reasoning`!).
 
-### Concrete Path (`EXP-031` → `EXP-032` v1 Release)
-1. **`EXP-031` (Fast Prototype on `Qwen3-30B`):** Validate Frozen-Spine Expert-Only SFT (Mode A: in-place `16–24` specialist delta experts vs Mode B: `+8` appended expansion experts + router rows), verifying `>=90%` of full-SFT gains and `0.0%` forgetting when unioned with untouched Coding/Facts/Prose packs.
-2. **`EXP-032` (Flagship v1 Release — MIT-Licensed `DeepSeek-V4 / V4.1 Flash`):** Layer-stream carve `DeepSeek`'s lean Universal Spine (`mmap` Engram table) + Protected-Outlier Mixed-Precision (`EXP-030`), upgrade the **Coding** and **Math** specialist packs via Frozen-Spine SFT (`EXP-031`) so the carved packs fit on laptops/single workstations AND **beat the untouched full model on Coding & Math**, bundled with the **Ghost Router** escalation proxy!
+### Concrete Path (`EXP-031`–`EXP-033` VERIFIED → `EXP-034` Flagship v1 Release!)
+1. **`EXP-031` + `EXP-031B` (VERIFIED — Frozen-Spine Upgradeable Expert Modules on `Qwen3-30B`):**
+   * On real `WaltonFuture/Riemann-8K-SFT` Lean 4 proofs (`240` train / `60` test), Standard Full-Spine LoRA dropped Lean PPL `4.71 → 1.73` (`0.546` NLL) **while wiping out Python `Code-40` from `90.0% → 0.0%` (`-90.0 pp`)**.
+   * **Mode A** (100% Frozen Spine/Attn/Gate/Top-16, `0.0` mutation; ONLY `32` delta experts trained) captured **`98.4%`** of Full-Spine LoRA's NLL drop (`0.5615` NLL / `1.753` PPL, ROUGE-L `50.2%`) at both pre-fuse (`+0.62 GB`) and `8-bit` fuse with **`0.0%` Python forgetting (`90.0%`)**!
+   * **Mode B Anchored** (ALL `48` existing experts FROZEN + `+8` anchored Lean expansion experts = `52.7M` params, `3.2×` fewer!) captured **`92.1%`** of Full-Spine LoRA's NLL drop (`0.6248` NLL fused `8-bit` [`+1.93 GB`]; `0.6271` pre-fuse [`+1.23 GB`]), cut off-domain routing `12×` (`5.77×` selectivity), and preserved **`90.0%–92.5%` simultaneous Python `Code-40` & `97.5%` GSM8K**!
+   * **Critical Trap Solved:** Never naively fuse small expert LoRAs straight into `4-bit` (`0.5615 → 1.0638` NLL loss); ship as **`8-bit` fused expansion experts** or **compact unfused `LoRASwitchLinear` overlays** (`0.0000` loss!).
+2. **`EXP-032` (VERIFIED MIXED — Cross-Model Distillation, `HOPE`, & `GEMQ`):**
+   * **`Qwen4-35B → Frozen Qwen3-30B` Distillation:** `105` exact-verified `Qwen4` CoTs upgraded ONLY `16` frozen-spine `Qwen3` Math delta experts (`4.94 GB` `spec32`) **`+10 pp` GSM8K (`80% → 90%`, `+25 pp` over textbook SFT!)** and **`+10 pp` MATH-500 (`20% → 30%`)**; larger `spec48` packs require `>=500–2,000` verified traces at `1–2` epochs.
+   * **`HOPE` 2nd-Order Co-Activation Pruning:** Monotonically lifted executable Python `Code-40` (`+7.5 pp` `@32/128`: `67.5% → 75.0%`; `+10.0 pp` `@48/128`: `77.5% → 87.5%`); conditional-mean REAP remains critical for Math.
+   * **Unanchored `GEMQ` Falsified:** Rewriting raw router gates aggressively on small calibration sets destroys generalization (`92.5% → 2.5%` GSM8K) — keep original 8-bit routers untouched!
+3. **`EXP-033` (VERIFIED — Unified End-to-End `4.94 GB` [`12.36×`] Prototype):**
+   * **`50.9 ms` (`44.7 ms` warm)** live NVMe delta-swap of `2.55 GB` 2-bit Hadamard specialist packs onto a `1.53 GB` pinned 4-bit spine, **`91.7%` Direct / `83.3%` Unseen 2-Hop Private Math** via `35.39 MB` Teacher-Baked INT4 Cartridges on the `4.94 GB` core, and **`0.9975–1.0000` Ghost Router AUROC** at `12.36×` compression (plus Privacy-Safe `24.5 KB` heatmap aggregator).
+4. **`EXP-034` (READY TO LAUNCH — Flagship v1 Release on MIT-Licensed `DeepSeek-V4 / V4.1 Flash` + `ds4`):**
+   * Layer-stream carve `DeepSeek`'s lean Universal Spine (`mmap` Engram table) + Protected-Outlier Mixed-Precision (`EXP-030`), train upgraded **Coding** and **Math/Lean** specialist modules (`EXP-031`/`032` Mode B Anchored `8-bit` or compact overlay) on `>=1,000` multi-teacher verified traces, and bundle with the Ghost Router proxy + `45 ms` NVMe delta-swapping!
 

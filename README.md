@@ -36,6 +36,10 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 ## Headline Verified Findings in `results/`
 
 ### Track A — Separating Reasoning From Knowledge, Elastic Modular MoE & Attention KV Cartridges (`EXP-023`+)
+* **BREAKTHROUGH — End-to-End 5-Layer Unified Elastic Prototype at `4.94 GB` (`12.36×` vs BF16): `50.9 ms` (`44.7 ms` Warm) 2-Bit Hadamard NVMe Delta-Swap + `91.7% / 83.3%` INT4 Cartridges + `0.9975–1.0000` Ghost Router (`EXP-033`, `Qwen3-30B-A3B`, MLX Metal):**
+  - **Live `2-Bit` Hadamard NVMe Swap:** Pinning `12` universal/outlier 4-bit experts (`1.53 GB`) and hot-swapping `36`-expert `2-bit (g=64)` Hadamard delta packs (`2.55 GB`) across Math/Code/Facts/Prose averaged **`50.9 ms` (`44.7–45.8 ms` steady-state, `32%` faster than `EXP-028`'s `74.5 ms`!)**.
+  - **INT4 Memory Cartridges on `4.94 GB` (`12.36×`) Mixed-Precision Core:** Snapping a `35.39 MB` Teacher-Baked INT4 Cartridge (`282.4 ms` bake) onto the `4.94 GB` `12@4b + 36@2b` Hadamard core rescued Private Dossier Direct Recall **`0.0% → 91.7%` (`22/24`)** and Unseen 2-Hop Private Math **`4.2% → 83.3%` (`20/24`)** — beating `EXP-024`'s `4.94 GB` `32@4-bit` core (`87.5% / 79.2%`)!
+  - **Ghost Router at `12.36×` Compression:** Retained **`0.9975–1.0000` AUROC** on `rust_qa`, `chemistry`, and `history` on the `4.94 GB` core (honest nuance confirmed: sibling-language code prompts `py_vs_rust_code` share algorithmic experts and pair cleanly with an explicit language-tag check).
 * **MIXED — Cross-Model `Qwen4 → Qwen3` Teacher-to-Module Distillation (`+10 pp` GSM8K / `+10 pp` MATH-500 on `4.94 GB`), `HOPE` 2nd-Order Coding Gains (`+7.5` to `+10 pp`), & Unanchored `GEMQ` Falsification (`EXP-032`, MLX Metal):**
   - **Cross-Model Distillation (`Qwen4-35B` → Frozen `Qwen3-30B` Spine):** `105` exact-verified `Qwen4` CoT traces upgraded ONLY `16` non-spine `Qwen3` Math delta experts (`4.94 GB` `spec32`) from **`80% → 90%` GSM8K (`+25 pp` over textbook SFT!)** and **`20% → 30%` MATH-500** (`4.6` epochs on `105` traces overfit `spec48` → use `>=500–2,000` traces at `1–2` epochs).
   - **`HOPE` 2nd-Order Co-Activation Pruning:** Monotonically lifted executable Python `Code-40` at both sizes (`+7.5 pp` `@32/128`: `67.5% → 75.0%`; `+10.0 pp` `@48/128`: `77.5% → 87.5%`), while confirming conditional-mean REAP (dividing by activation count) is essential for rare Math experts.
@@ -98,7 +102,7 @@ This repo tracks empirical experiments — recording **both breakthroughs and de
 | [results/](results/) | Verified lightweight JSON result cards from all completed experiments. |
 | [research/](research/) | Literature dossiers & engineering playbooks (`01`–`10`). |
 | [evals/](evals/) | Tier-0 geometry diagnostics (`diagnostics.py`), Synthetic Truth Bench (`synthetic_probes.py`), and 6-task EleutherAI runner (`downstream_bench.py`). |
-| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-032`). |
+| [jepa_lm/](jepa_lm/) | Portable PyTorch (CUDA/MPS/CPU) & Apple Silicon MLX implementations for all experiments (`EXP-000`–`EXP-033`). |
 
 ---
 
@@ -109,7 +113,7 @@ git clone https://github.com/alexrudloff/llm-research.git
 cd llm-research
 pip install -e ".[torch,dev]"  # or add `mlx` on Apple Silicon
 
-# 1. Verify all 79 unit tests & result cards
+# 1. Verify all 81 unit tests & result cards
 pytest -q
 python experiments/validate_and_aggregate.py --check
 

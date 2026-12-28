@@ -423,7 +423,7 @@
       "id": "EXP-033",
       "title": "Unified End-to-End Elastic Modular MoE Prototype: Two-Stage Prefill + First-16-Token Decode Ghost-Router Watchdog, 2-Bit Hadamard NVMe Delta-Swap & INT4 Cartridges on 4.94 GB Cores",
       "modality": "text",
-      "status": "in_progress",
+      "status": "completed",
       "priority": "P0",
       "hardware_tier": "apple_silicon_32gb_or_single_gpu_24gb",
       "estimated_runtime": "10-15 min (MLX Metal)",
